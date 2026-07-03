@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": "2026.07.03",
+  "manifest": {
+    "paletteId": "main",
+    "origin": "top-left",
+    "indexing": "row-major",
+    "levels": [
+      {
+        "levelId": "level_001",
+        "order": 1,
+        "name": "冒烟测试",
+        "difficulty": 1,
+        "contentHash": "fnv1a-fixture"
+      }
+    ]
+  },
+  "palettes": {
+    "main": {
+      "0": null,
+      "1": "#34343c",
+      "2": "#ef5aa8"
+    }
+  },
+  "levels": [
+    {
+      "schemaVersion": 2,
+      "levelId": "level_001",
+      "order": 1,
+      "name": "冒烟测试",
+      "difficulty": 1,
+      "paletteId": "main",
+      "board": {
+        "columns": 2,
+        "rows": 2,
+        "origin": "top-left",
+        "indexing": "row-major",
+        "cells": [1, 2, 2, 0]
+      },
+      "gameplay": {
+        "winCondition": "fill-all",
+        "spawnMode": "fixed-order",
+        "maxActiveCarriers": 2,
+        "carrierSpeed": 1,
+        "traySlots": 2,
+        "targetCounts": {
+          "1": 1,
+          "2": 2
+        }
+      },
+      "contentHash": "fnv1a-fixture"
+    }
+  ],
+  "contentHash": "fnv1a-package-fixture"
+}

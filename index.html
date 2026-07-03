@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17191f" />
+    <title>Pixoo · 像素工坊</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div>
+          <strong>Pixoo 像素工坊</strong>
+          <span>PIXEL ART MAKER</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="undoButton" class="ghost" title="撤销 (⌘/Ctrl+Z)">↶ 撤销</button>
+        <button id="redoButton" class="ghost" title="重做 (⌘/Ctrl+Shift+Z)">↷ 重做</button>
+        <button id="exportJsonButton">导出 JSON</button>
+        <button id="exportPngButton" class="primary">导出预览图</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-panel">
+        <section>
+          <div class="section-heading">
+            <h2>关卡素材</h2>
+            <span id="levelCount">0 张</span>
+          </div>
+          <label class="drop-zone" id="dropZone">
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+            <span class="drop-icon">＋</span>
+            <strong>批量导入素材</strong>
+            <small>PNG / JPG / WebP</small>
+          </label>
+          <div id="levelList" class="level-list"></div>
+        </section>
+        <section class="batch-actions">
+          <div class="project-actions">
+            <button id="importJsonButton" class="ghost">导入 JSON</button>
+            <button id="openProjectButton" class="ghost">打开项目</button>
+          </div>
+          <button id="saveProjectButton" class="wide ghost">保存项目文件</button>
+          <button id="exportAllButton" class="wide ghost">导出全部关卡数据</button>
+          <button id="clearAllButton" class="wide danger-quiet">清空项目</button>
+        </section>
+      </aside>
+
+      <section class="editor-shell">
+        <div class="editor-toolbar">
+          <div class="tool-group" aria-label="绘制工具">
+            <button class="tool active" data-tool="pencil" title="画笔 (B)">✎<span>画笔</span></button>
+            <button class="tool" data-tool="eraser" title="橡皮 (E)">⌫<span>橡皮</span></button>
+            <button class="tool" data-tool="fill" title="油漆桶 (G)">◈<span>填充</span></button>
+            <button class="tool" data-tool="picker" title="吸色 (I)">⌾<span>吸色</span></button>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoomOutButton" class="icon-button" aria-label="缩小">−</button>
+            <span id="zoomLabel">100%</span>
+            <button id="zoomInButton" class="icon-button" aria-label="放大">＋</button>
+            <button id="fitButton" class="ghost compact">适应</button>
+          </div>
+        </div>
+
+        <div id="canvasStage" class="canvas-stage">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-art" aria-hidden="true"></div>
+            <div class="eyebrow">IMAGE TO PIXEL</div>
+            <h1>把图片变成<em>像素关卡</em></h1>
+            <p>导入一张轮廓清晰的图片，自动完成网格化、色板匹配和数量统计。</p>
+            <div class="empty-actions">
+              <button id="emptyImportButton" class="primary">上传图片开始</button>
+            </div>
+            <button id="loadDemoButton" class="demo-link">或加载一个示例看看</button>
+          </div>
+          <div id="canvasWrap" class="canvas-wrap hidden">
+            <canvas id="editorCanvas" width="760" height="800"></canvas>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span id="cursorStatus">格子：—</span>
+          <span id="paintStatus">工具：画笔</span>
+          <span id="saveStatus">本地自动保存</span>
+        </footer>
+      </section>
+
+      <aside class="sidebar right-panel">
+        <section>
+          <div class="section-heading">
+            <h2>关卡信息</h2>
+            <span>Cocos V2</span>
+          </div>
+          <label class="meta-field">关卡名称<input id="levelName" type="text" maxlength="40" placeholder="例如：粉色手提包" /></label>
+          <label class="meta-field">稳定 ID<input id="levelKey" type="text" maxlength="48" placeholder="level_001" /></label>
+          <div class="field-row">
+            <label>关卡顺序<input id="levelOrder" type="number" min="1" max="99999" value="1" /></label>
+            <label>难度
+              <select id="levelDifficulty">
+                <option value="1">1 · 简单</option>
+                <option value="2">2 · 较易</option>
+                <option value="3" selected>3 · 普通</option>
+                <option value="4">4 · 困难</option>
+                <option value="5">5 · 专家</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>玩法设置</h2>
+            <span>运行时参数</span>
+          </div>
+          <label class="meta-field">生成模式
+            <select id="spawnMode">
+              <option value="weighted-random">权重随机</option>
+              <option value="shuffle">随机打乱</option>
+              <option value="fixed-order">固定顺序</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label>同时搬运<input id="maxActiveCarriers" type="number" min="1" max="100" value="20" /></label>
+            <label>暂存槽位<input id="traySlots" type="number" min="1" max="12" value="5" /></label>
+          </div>
+          <label class="field">
+            <span>移动速度 <b id="carrierSpeedValue">1.0×</b></span>
+            <input id="carrierSpeed" type="range" min="5" max="30" value="10" />
+          </label>
+        </section>
+
+        <section>
+          <h2>网格设置</h2>
+          <div class="field-row">
+            <label>宽度<input id="gridWidth" type="number" min="8" max="96" value="38" /></label>
+            <label>高度<input id="gridHeight" type="number" min="8" max="96" value="40" /></label>
+          </div>
+          <label class="field">
+            <span>主体缩放 <b id="subjectScaleValue">88%</b></span>
+            <input id="subjectScale" type="range" min="50" max="100" value="88" />
+          </label>
+          <label class="field">
+            <span>透明阈值 <b id="alphaValue">24</b></span>
+            <input id="alphaThreshold" type="range" min="0" max="200" value="24" />
+          </label>
+          <button id="reprocessButton" class="wide">按当前设置重新生成</button>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>色板</h2>
+            <button id="addColorButton" class="text-button">＋ 添加</button>
+          </div>
+          <div id="palette" class="palette"></div>
+          <div class="palette-editor">
+            <div class="palette-editor-title">
+              <span>编辑当前颜色</span>
+              <b id="selectedColorLabel">颜色 4</b>
+            </div>
+            <div class="palette-editor-controls">
+              <input id="paletteColorInput" type="color" value="#f1aa86" aria-label="选择当前颜色" />
+              <input id="paletteHexInput" type="text" value="#F1AA86" maxlength="7" spellcheck="false" aria-label="当前颜色 HEX 值" />
+              <button id="deleteColorButton" class="danger-quiet compact" title="删除当前颜色">删除</button>
+            </div>
+            <small id="paletteEditorHint">修改后会同步更新画布中的所有同色格子</small>
+          </div>
+          <div class="palette-actions">
+            <button id="presetCandyButton" class="ghost compact">糖果色</button>
+            <button id="presetClassicButton" class="ghost compact">经典色</button>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>颜色统计</h2>
+            <span id="filledCount">0 格</span>
+          </div>
+          <div id="colorStats" class="color-stats"></div>
+        </section>
+
+        <section>
+          <h2>自动修整</h2>
+          <div class="cleanup-grid">
+            <button id="removeNoiseButton" class="ghost">清除孤立格</button>
+            <button id="fillHolesButton" class="ghost">填补小孔</button>
+            <button id="outlineButton" class="ghost">添加轮廓</button>
+            <button id="centerButton" class="ghost">主体居中</button>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>接入检查</h2>
+            <span id="validationBadge">等待关卡</span>
+          </div>
+          <div id="validationResult" class="validation-result">导出前会检查 Cocos 数据协议。</div>
+          <button id="validateButton" class="wide ghost">检查当前项目</button>
+        </section>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <input id="jsonFileInput" class="visually-hidden" type="file" accept=".json,application/json" multiple />
+    <input id="projectFileInput" class="visually-hidden" type="file" accept=".pixproject.json,.json,application/json" />
+    <script defer src="./app.js"></script>
+  </body>
+</html>
